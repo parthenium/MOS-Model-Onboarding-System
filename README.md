@@ -24,7 +24,9 @@ Installation:
 
      f) after this is done run while being in the virtual environment - python init_db.py
 
-     g) after this run - python app.py
+     g) comment thos two lines out again, the ones we uncommented on step a.
+
+     h) after this run - python app.py
 
    This should start the backend on port 5000 in development mode.
 
