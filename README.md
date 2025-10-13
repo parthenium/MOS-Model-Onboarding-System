@@ -7,7 +7,9 @@ Installation:
 2. cd to backend directory
      
      a) uncomment last two lines of init_db.py
+   
      b) open pgAdmin and create a new database with any name. copy the database name.
+   
      c) create a .env file under the backend directory and add the following enovironment variables as it is:
 
           DATABASE_URL=postgresql://postgres:yourpassword@localhost:port/database_name_you_copied
@@ -27,7 +29,7 @@ Installation:
    This should start the backend on port 5000 in development mode.
 
 
-3. open another terminal and cd to testlabmodels directory.
+4. open another terminal and cd to testlabmodels directory.
    
      a) run npm install here.
      b) after install run npm start
