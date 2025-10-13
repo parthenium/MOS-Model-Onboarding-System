@@ -32,7 +32,9 @@ Installation:
 4. open another terminal and cd to testlabmodels directory.
    
      a) run npm install here.
+   
      b) after install run npm start
+   
 
    This should start the frontend on port 3000.
 
