@@ -49,10 +49,6 @@ class OEM(db.Model):
     created_at=db.Column(db.DateTime, default=datetime.utcnow)
     updated_at=db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    #relationship tying device type and model to an oem
-    devices = db.relationship('Device', backref='oem', lazy=True, cascade='all, delete-orphan')
-    models = db.relationship('Model', backref='oem', lazy=True, cascade='all, delete-orphan')
-    
     def to_dict(self):
         return {
             'id': self.id,
@@ -69,21 +65,15 @@ class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     device_type=db.Column(db.String(100), nullable=False)
-    oem_id= db.Column(db.Integer, db.ForeignKey('oems.id'), nullable=False)
     description =db.Column(db.Text)
     created_at=db.Column(db.DateTime, default=datetime.utcnow)
     updated_at=db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
-    #relationship to access all models belonging to a particular devicetype in databse
-    models = db.relationship('Model',backref='device', lazy=True)
     
     def to_dict(self):
         return {
             'id': self.id,
             'name': self.name,
             'deviceType': self.device_type,
-            'oemId':self.oem_id,
-            'oemName':self.oem.name if self.oem else None,
             'description': self.description,
             'createdAt': self.created_at.isoformat() if self.created_at else None,
             'updatedAt':self.updated_at.isoformat() if self.updated_at else None
@@ -94,8 +84,6 @@ class Model(db.Model):
     
     id=db.Column(db.Integer, primary_key=True)
     name=db.Column(db.String(100), nullable=False)
-    oem_id=db.Column(db.Integer, db.ForeignKey('oems.id'), nullable=False)
-    device_id= db.Column(db.Integer, db.ForeignKey('devices.id'), nullable=False)
     version=db.Column(db.String(50))
     description=db.Column(db.Text)
     created_at=db.Column(db.DateTime, default=datetime.utcnow)
@@ -105,10 +93,6 @@ class Model(db.Model):
         return {
             'id': self.id,
             'name': self.name,
-            'oemId':self.oem_id,
-            'oemName': self.oem.name if self.oem else None,
-            'deviceId': self.device_id,
-            'deviceName': self.device.name if self.device else None,
             'version': self.version,
             'description':self.description,
             'createdAt': self.created_at.isoformat() if self.created_at else None,
@@ -155,8 +139,9 @@ class TestRun(db.Model):
     name=db.Column(db.String(100),nullable=False)
     status=db.Column(db.String(50), default='submitted')  
     device_type= db.Column(db.String(100),nullable=False)
-    oem_id=db.Column(db.Integer,db.ForeignKey('oems.id'),nullable=False)
-    model_id=db.Column(db.Integer,db.ForeignKey('models.id'),nullable=False)
+    oem_id=db.Column(db.Integer, db.ForeignKey('oems.id'), nullable=True)
+    model_id=db.Column(db.Integer, db.ForeignKey('models.id'), nullable=True)
+    device_id=db.Column(db.Integer, db.ForeignKey('devices.id'), nullable=True)
     test_suite_id=db.Column(db.Integer, db.ForeignKey('test_suites.id'), nullable=False)
     submitted_by=db.Column(db.Integer,db.ForeignKey('users.id'),nullable=False)
     keep_visible=db.Column(db.Boolean,default=False)
@@ -165,9 +150,10 @@ class TestRun(db.Model):
     created_at=db.Column(db.DateTime,default=datetime.utcnow)
     updated_at= db.Column(db.DateTime,default=datetime.utcnow,onupdate=datetime.utcnow)
     
-    
-    oem=db.relationship('OEM',backref='test_runs')
-    model=db.relationship('Model',backref='test_runs')
+    # Relationships with foreign key references
+    oem = db.relationship('OEM', backref='test_runs')
+    model = db.relationship('Model', backref='test_runs')
+    device = db.relationship('Device', backref='test_runs')
     submitter= db.relationship('User', backref='submitted_test_runs')
     
     def to_dict(self):
@@ -176,10 +162,12 @@ class TestRun(db.Model):
             'name':self.name,
             'status':self.status,
             'deviceType':self.device_type,
-            'oemId':self.oem_id,
-            'oem':self.oem.name if self.oem else None,
-            'modelId':self.model_id,
-            'model': self.model.name if self.model else None,
+            'deviceId': self.device_id,
+            'deviceName': self.device.name if self.device else 'Deleted Device',
+            'oemId': self.oem_id,
+            'oemName': self.oem.name if self.oem else 'Deleted OEM',
+            'modelId': self.model_id,
+            'modelName': self.model.name if self.model else 'Deleted Model',
             'testSuiteId':self.test_suite_id,
             'testSuiteName':self.test_suite.name if self.test_suite else None,
             'submittedBy':self.submitted_by,

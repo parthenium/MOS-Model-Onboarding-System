@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { testRunsAPI, oemsAPI, modelsAPI } from "../utils/api";
+import { testRunsAPI } from "../utils/api";
 
 export default function TestManager({ currentUser }) {
   const [loading, setLoading]=useState(false);
@@ -16,25 +16,14 @@ export default function TestManager({ currentUser }) {
       setLoading(true);
       setError(null);
 
-      const [allRuns, oemsData, modelsData]=await Promise.all([
-        testRunsAPI.getAll(),
-        oemsAPI.getAll(),
-        modelsAPI.getAll()
-      ]);
+      const allRuns = await testRunsAPI.getAll();
       
       const submittedRuns=allRuns.filter(run => 
         run.status==='submitted' && run.status !=='archived'
       );
       
-      
-      const resolvedRuns = submittedRuns.map(run => ({
-        ...run,
-        oemName: oemsData.find(oem => oem.id===run.oemId)?.name || 'Unknown OEM',
-        modelName: modelsData.find(model => model.id===run.modelId)?.name || 'Unknown Model'
-      }));
-      
-      console.log('Submitted test runs data:',resolvedRuns);
-      setSubmittedRuns(resolvedRuns || []);
+      console.log('Submitted test runs data:',submittedRuns);
+      setSubmittedRuns(submittedRuns || []);
     } catch (err) {
       console.error('Error loading submitted test runs:', err);
       setError(`Failed to load submitted test runs: ${err.message || 'Unknown error'}`);
@@ -312,4 +301,4 @@ export default function TestManager({ currentUser }) {
     </div>
   );
 }
-                 
+

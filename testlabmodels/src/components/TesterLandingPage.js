@@ -96,20 +96,23 @@ export default function Tester({ currentUser }) {
         return;
       }
 
-      const [oemsData, modelsData]=await Promise.all([
+      const [oemsData, modelsData, devicesData]=await Promise.all([
         oemsAPI.getAll(),
-        modelsAPI.getAll()
+        modelsAPI.getAll(),
+        devicesAPI.getAll()
       ]);
 
       const oemData=oemsData.find(o => o.name===oem);
       const modelData=modelsData.find(m => m.name=== model);
+      const deviceData=devicesData.find(d => d.deviceType === deviceType);
 
       //create draft test run in database immediately
       const draftRun={
         name: `DRAFT - ${deviceType} - ${oem} - ${model} Test Run`,
         deviceType: deviceType,
-        oemId: oemData.id,
-        modelId: modelData.id,
+        oemId: oemData ? oemData.id : null,
+        modelId: modelData ? modelData.id : null,
+        deviceId: deviceData ? deviceData.id : null,
         testSuiteId: templateData.id,
         submittedBy: currentUser?.id,
         status: 'draft', // New status for incomplete work
@@ -275,13 +278,15 @@ export default function Tester({ currentUser }) {
     }
 
     try {
-      const [oemsData, modelsData]=await Promise.all([
+      const [oemsData, modelsData, devicesData]=await Promise.all([
         oemsAPI.getAll(),
-        modelsAPI.getAll()
+        modelsAPI.getAll(),
+        devicesAPI.getAll()
       ]);
 
       const oem=oemsData.find(o => o.name===suite.oem);
       const model= modelsData.find(m => m.name=== suite.model);
+      const device = devicesData.find(d => d.deviceType === suite.deviceType);
 
       if (!oem) {
         alert(`OEM "${suite.oem}" not found in system.`);
@@ -289,6 +294,10 @@ export default function Tester({ currentUser }) {
       }
       if (!model) {
         alert(`Model "${suite.model}" not found in system.`);
+        return;
+      }
+      if (!device) {
+        alert(`Device "${suite.deviceType}" not found in system.`);
         return;
       }
       if (!suite.testSuiteId) {
@@ -339,11 +348,7 @@ export default function Tester({ currentUser }) {
       if (!currentUser?.id) return;
       
       try {
-        const [allRuns, oemsData, modelsData] = await Promise.all([
-          testRunsAPI.getAll(),
-          oemsAPI.getAll(),
-          modelsAPI.getAll()
-        ]);
+        const allRuns = await testRunsAPI.getAll();
 
         //sshow all test runs for collaborative environment, excluding archived ones
         const userRuns = allRuns.filter(run => 
@@ -352,13 +357,10 @@ export default function Tester({ currentUser }) {
 
         //converting database runs back to component state
         const runsToLoad=userRuns.map(run => {
-          const oemName=oemsData.find(oem => oem.id === run.oemId)?.name || 'Unknown OEM';
-          const modelName=modelsData.find(model => model.id === run.modelId)?.name || 'Unknown Model';
-          
           return {
             deviceType: run.deviceType,
-            oem:oemName,
-            model:modelName,
+            oem: run.oemName,
+            model: run.modelName,
             data: (run.results || []).map(result => {
               //cleaning the result object to remove non-displayable fields
               const cleanResult ={ ...result };
@@ -371,7 +373,7 @@ export default function Tester({ currentUser }) {
             draftId: run.id,
             isSubmitted: run.status==='submitted',
             submittedAt: run.status==='submitted' ? new Date(run.updatedAt || run.createdAt) : null,
-            createdBy: run.submittedBy //later addition for acocuntability
+            createdBy: run.submittedBy
           };
         });
 

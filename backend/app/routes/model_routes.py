@@ -86,11 +86,21 @@ def update_model(model_id):
 def delete_model(model_id):
     try:
         model = Model.query.get_or_404(model_id)
+        
+        # Check if there are any test runs using this Model
+        from app.models import TestRun
+        test_runs_count = TestRun.query.filter_by(model_id=model_id).count()
+        
+        if test_runs_count > 0:
+            return jsonify({
+                'error': f'Cannot delete Model "{model.name}" because it is referenced by {test_runs_count} test run(s). Please delete the associated test runs first.'
+            }), 400
+        
         db.session.delete(model)
         db.session.commit()
         
-        return jsonify({'success':True,'message':'Model deleted successfully'}),200
+        return jsonify({'success': True, 'message': 'Model deleted successfully'}), 200
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}),500
+        return jsonify({'error': str(e)}), 500

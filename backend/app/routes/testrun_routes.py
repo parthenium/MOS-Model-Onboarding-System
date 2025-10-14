@@ -50,29 +50,32 @@ def create_testrun():
         device_type=data.get('deviceType')
         oem_id=data.get('oemId')
         model_id=data.get('modelId')
+        device_id=data.get('deviceId')
         test_suite_id= data.get('testSuiteId')
         submitted_by=data.get('submittedBy')
         keep_visible=data.get('keepVisible', False)
         status=data.get('status', 'submitted')
         results= data.get('results', None)  
         
-        if not all([name, device_type, oem_id, model_id, test_suite_id, submitted_by]):
-            return jsonify({'error': 'All required fields must be provided'}),400
+        if not all([name, device_type, test_suite_id, submitted_by]):
+            return jsonify({'error': 'Name, device type, test suite ID, and submitted by are required'}),400
         
-        #validating  foreign keys
+        #validating required foreign keys
         user=User.query.get(submitted_by)
-        oem=OEM.query.get(oem_id)
-        model=Model.query.get(model_id)
         testsuite=TestSuite.query.get(test_suite_id)
         
         if not user:
             return jsonify({'error':'User not found'}),404
-        if not oem:
-            return jsonify({'error':'OEM not found'}), 404
-        if not model:
-            return jsonify({'error':'Model not found'}),404
         if not testsuite:
             return jsonify({'error': 'Test suite not found'}), 404
+        
+        # Validate optional foreign keys if provided
+        if oem_id and not OEM.query.get(oem_id):
+            return jsonify({'error':'OEM not found'}), 404
+        if model_id and not Model.query.get(model_id):
+            return jsonify({'error':'Model not found'}),404
+        if device_id and not Device.query.get(device_id):
+            return jsonify({'error':'Device not found'}),404
         
         #create new test run
         new_testrun = TestRun(
@@ -80,6 +83,7 @@ def create_testrun():
             device_type=device_type,
             oem_id=oem_id,
             model_id=model_id,
+            device_id=device_id,
             test_suite_id=test_suite_id,
             submitted_by=submitted_by,
             keep_visible=keep_visible,

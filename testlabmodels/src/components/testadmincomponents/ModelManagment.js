@@ -49,8 +49,6 @@ export default function ModelManagement() {
       setError("");
       const newModel={
         name: trimmedModelName,
-        oemId: 4, 
-        deviceId: 6, 
         version: "",
         description: ""
       };

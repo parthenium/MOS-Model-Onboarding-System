@@ -82,13 +82,22 @@ def update_device(device_id):
 @device_bp.route('/<int:device_id>',methods=['DELETE'])
 def delete_device(device_id):
     try:
-        device= Device.query.get_or_404(device_id)
+        device = Device.query.get_or_404(device_id)
+        
+        # Check if there are any test runs using this Device
+        from app.models import TestRun
+        test_runs_count = TestRun.query.filter_by(device_id=device_id).count()
+        
+        if test_runs_count > 0:
+            return jsonify({
+                'error': f'Cannot delete Device "{device.name}" because it is referenced by {test_runs_count} test run(s). Please delete the associated test runs first.'
+            }), 400
+        
         db.session.delete(device)
         db.session.commit()
-
-
-        return jsonify({'success':True,'message':'Device deleted successfully'}),200   
-    
+        
+        return jsonify({'success': True, 'message': 'Device deleted successfully'}), 200
+        
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error':str(e)}), 500
+        return jsonify({'error': str(e)}), 500

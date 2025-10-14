@@ -68,15 +68,25 @@ def update_oem(oem_id):
             db.session.rollback()
             return jsonify({'error':str(e)}),500
 
-@oem_bp.route('/<int:oem_id>',methods=['DELETE'])
+@oem_bp.route('/<int:oem_id>', methods=['DELETE'])
 def delete_oem(oem_id):
-     try:
-         oem=OEM.query.get_or_404(oem_id)
-         db.session.delete(oem)
-         db.session.commit()
+    try:
+        oem = OEM.query.get_or_404(oem_id)
         
-         return jsonify({'success':True,'message':'OEM deleted successfully'}),200
+        # Check if there are any test runs using this OEM
+        from app.models import TestRun
+        test_runs_count = TestRun.query.filter_by(oem_id=oem_id).count()
         
-     except Exception as e:
+        if test_runs_count > 0:
+            return jsonify({
+                'error': f'Cannot delete OEM "{oem.name}" because it is referenced by {test_runs_count} test run(s). Please delete the associated test runs first.'
+            }), 400
+        
+        db.session.delete(oem)
+        db.session.commit()
+        
+        return jsonify({'success': True, 'message': 'OEM deleted successfully'}), 200
+        
+    except Exception as e:
         db.session.rollback()
-        return jsonify({'error':str(e)}), 500
+        return jsonify({'error': str(e)}), 500
