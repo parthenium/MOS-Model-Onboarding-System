@@ -102,6 +102,7 @@ def create_testrun():
         return jsonify({'error':str(e)}), 500
 
 @testrun_bp.route('/<int:testrun_id>',methods=['GET'])
+@testrun_bp.route('/<int:testrun_id>/', methods=['GET'])
 def get_testrun(testrun_id):
     try:
         testrun = TestRun.query.get_or_404(testrun_id)
@@ -110,6 +111,7 @@ def get_testrun(testrun_id):
         return jsonify({'error': str(e)}), 500
 
 @testrun_bp.route('/<int:testrun_id>', methods=['PUT'])
+@testrun_bp.route('/<int:testrun_id>/', methods=['PUT'])
 def update_testrun(testrun_id):
         try:
             testrun=TestRun.query.get_or_404(testrun_id)
@@ -131,18 +133,25 @@ def update_testrun(testrun_id):
             return jsonify({'error': str(e)}),500
 
 @testrun_bp.route('/<int:testrun_id>',methods= ['DELETE'])
+@testrun_bp.route('/<int:testrun_id>/', methods=['DELETE'])
 def delete_testrun(testrun_id):
     try:
-        testrun= TestRun.query.get_or_404(testrun_id)
+        testrun = TestRun.query.get_or_404(testrun_id)
 
-        db.session.delete(testrun)
-        db.session.commit()
-        
-        return jsonify({'success': True, 'message': 'Test run was deleted successfully'}),200
-        
+        if testrun.status == 'draft':
+            db.session.delete(testrun)
+            db.session.commit()
+            return jsonify({'success': True, 'message': 'Test run was deleted successfully'}), 200
+        elif testrun.status in ['submitted', 'approved']:
+            testrun.status = 'archived'
+            db.session.commit()
+            return jsonify({'success': True, 'message': 'Test run was archived (soft deleted)'}), 200
+        else:
+            return jsonify({'error': 'Test run cannot be deleted or archived in its current status'}), 403
+
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error':str(e)}), 500
+        return jsonify({'error': str(e)}), 500
 
 
 @testrun_bp.route('/upload-files',methods=['POST'])

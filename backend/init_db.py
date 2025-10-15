@@ -164,7 +164,7 @@ def init_database():
         
         db.session.add_all([fire_alarm_tests, cctv_tests, dev1_tests])
         
-        # Commit test suites first to get their IDs
+        #commiting test suites first to get their IDs
         db.session.commit()
         
         
@@ -186,5 +186,5 @@ def init_database():
 #uncomment the lines below only if you need to completely reset the database
 
 
-if __name__ == "__main__":
-    init_database()
+# if __name__ == "__main__":
+#     init_database()

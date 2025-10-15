@@ -10,7 +10,7 @@ export default function OEMLandingPage({ currentUser }) {
       "sparsh_oem": {
         name: "Sparsh",
         totalModels: 4,
-        releasedResults: 3,
+        releasedResultsCount: 3,
         models: [
           { id:1, name:"Model1" },
           { id:2, name:"Model2" },
@@ -80,7 +80,7 @@ export default function OEMLandingPage({ currentUser }) {
       "chadda_electronix_oem": {
         name: "Chadda Electronics",
         totalModels: 2,
-        releasedResults: 1,
+        releasedResultsCount: 1,
         models: [
           { id: 1, name: "Model1" },
           { id: 2, name: "Model2" },
@@ -112,7 +112,7 @@ export default function OEMLandingPage({ currentUser }) {
     return allMockData[oemId] || {
       name: "Unknown OEM",
       totalModels: 0,
-      releasedResults: 0,
+      releasedResultsCount: 0,
       models: [],
       releasedResults: []
     };

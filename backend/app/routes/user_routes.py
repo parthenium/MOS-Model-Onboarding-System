@@ -91,7 +91,7 @@ def delete_user(user_id):
         if test_suites_count > 0:
             return jsonify({
                 'error': f'Cannot delete user "{user.email}" because they have created {test_suites_count} test suites in the system. Please reassign or delete the associated test suites first.'
-            }), 400
+            }),400
         
         #checking if user has submitted any test runs, if yes cannot be deleted again because then the test run loses the created_by info
         test_runs_count=TestRun.query.filter_by(submitted_by=user_id).count()

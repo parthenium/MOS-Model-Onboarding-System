@@ -17,10 +17,10 @@ export default function TestSuite({ currentUser }) {
     loadDevices();
   }, []);
 
-  const loadTemplates = async () => {
+  const loadTemplates=async () => {
     try {
       setLoading(true);
-      const data = await testSuitesAPI.getAll();
+      const data=await testSuitesAPI.getAll();
       console.log('Test suites API response:', data);
       setSavedTemplates(data || []);
     } catch (err) {

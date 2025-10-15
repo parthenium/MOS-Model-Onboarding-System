@@ -77,6 +77,14 @@ def update_testsuite(testsuite_id):
 def delete_testsuite(testsuite_id):
     try:
         testsuite=TestSuite.query.get_or_404(testsuite_id)
+
+        from app.models import TestRun
+        referencing_runs = TestRun.query.filter_by(test_suite_id=testsuite_id).count()
+        if referencing_runs > 0:
+            return jsonify({
+                'error': f'Cannot delete this test suite because it is referenced by {referencing_runs} test run(s). Please delete or reassign those test runs first.'
+            }), 400
+
         db.session.delete(testsuite)
         db.session.commit()
         

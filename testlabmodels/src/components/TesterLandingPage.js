@@ -429,39 +429,46 @@ export default function Tester({ currentUser }) {
 
   async function handleRemoveSuite(suiteIndex, showConfirmation = true) {
     const suite = loadedSuites[suiteIndex];
-    
+
     if (showConfirmation) {
       const confirmDelete = window.confirm(
-        `Are you sure you want to archive the test suite for:\n${suite.deviceType} → ${suite.oem} → ${suite.model}?`
+        `Are you sure you want to remove the test suite for:\n${suite.deviceType} → ${suite.oem} → ${suite.model}?`
       );
       if (!confirmDelete) return;
     }
 
     if (suite.draftId) {
       try {
-        // Soft delete: mark as archived instead of deleting
-        await testRunsAPI.update(suite.draftId, {
-          status: 'archived',
-          archivedAt: new Date().toISOString()
-        });
+        //fetch the latest test run to check its status
+        const testRun = await testRunsAPI.getById(suite.draftId);
+
+        if (testRun.status === 'draft') {
+          //hard delete for drafts
+          await testRunsAPI.delete(suite.draftId);
+        } else if (['submitted', 'approved'].includes(testRun.status)) {
+          //soft delete (archive) for submitted/approved
+          await testRunsAPI.update(suite.draftId, {
+            status: 'archived',
+          });
+        }
       } catch (error) {
-        console.error('Failed to archive test run:', error);
+        console.error('Failed to remove test run:', error);
       }
     }
 
-    // Remove from UI only
-    setLoadedSuites((prev) => prev.filter((_, idx) => idx !== suiteIndex));
-    setUploadedResults((prev) => {
-      const copy = { ...prev };
-      delete copy[suiteIndex];
-      return copy;
-    });
-    setVerdicts(prev => {
-      const copy = { ...prev };
-      delete copy[suiteIndex];
-      return copy;
-    });
-  }
+  //removing from UI only
+  setLoadedSuites((prev) => prev.filter((_, idx) => idx !== suiteIndex));
+  setUploadedResults((prev) => {
+    const copy = { ...prev };
+    delete copy[suiteIndex];
+    return copy;
+  });
+  setVerdicts(prev => {
+    const copy = { ...prev };
+    delete copy[suiteIndex];
+    return copy;
+  });
+}
 
   function toggleDescriptionEdit(index) {
     setLoadedSuites(prev => prev.map((suite, i) => {
