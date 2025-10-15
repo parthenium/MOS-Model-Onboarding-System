@@ -9,7 +9,7 @@ This repository contains both the **backend (Flask + PostgreSQL)** and **fronten
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/parthenium/Model-Onboarding-Syetem
+git clone https://github.com/parthenium/MOS.git
 ```
 
 ---
