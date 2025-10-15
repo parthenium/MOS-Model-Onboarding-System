@@ -67,7 +67,7 @@ def init_database():
         
         db.session.add_all([admin1, admin2, test_admin, tester, test_manager])
         
-        #create sample oems
+        #create sample oems (now independent)
         print("Creating sample OEMs...")
         sparsh=OEM(name="Sparsh", description="Consumer electronics manufacturer")
         spycam= OEM(name="SpyCam", description="CCTV manufacturers")
@@ -77,56 +77,47 @@ def init_database():
         db.session.flush()  
         
         
-        print("Creating sample devices...")
+        print("Creating sample devices (independent of OEMs)...")
         fa=Device(
             name="FA", 
             device_type="Fire Alarm", 
-            oem_id=sparsh.id,
-            description="Sparsh Fire Alarm"
+            description="Fire Alarm Device"
         )
         
         cctv=Device(
             name="CCTV", 
             device_type="CCTV", 
-            oem_id=spycam.id,
-            description="SpyCam CCTV Camera"
+            description="CCTV Camera Device"
         )
 
         
         dev3=Device(
-            name="dev3", 
-            device_type="dev 3", 
-            oem_id=bhalla_electronix.id,
-            description="Tech product of Bhalla Electronics"
+            name="DEV1", 
+            device_type="DEV1", 
+            description="Generic device type 1"
         )
         
         db.session.add_all([fa, cctv, dev3])
         db.session.flush()
         
         
-        print("Creating sample models...")
+        print("Creating sample models (independent of OEMs and Devices)...")
         fa1=Model(
             name="FA1", 
-            oem_id=sparsh.id, 
-            device_id=fa.id,
             version="14.0",
-            description= "Latest Fire Alarm"
+            description= "Latest Fire Alarm Model"
         )
         
         cctv1=  Model(
             name="CCTV1", 
-            oem_id=spycam.id, 
-            device_id=cctv.id,
             version= "5th",
-            description= "Imporved quality of feed"
+            description= "Improved quality CCTV model"
         )
         
         mod3=Model(
             name="MOD1", 
-            oem_id=bhalla_electronix.id, 
-            device_id=dev3.id,
             version="7.0",
-            description= "new patented product of bhallas"
+            description= "Generic model 1"
         )
         
         db.session.add_all([fa1, cctv1, mod3])
@@ -159,21 +150,25 @@ def init_database():
             ]
         )
         
-        audio_tests = TestSuite(
-            name="Audio Device Tests",
-            description="Basic test suite for audio device functionality",
-            device_type="Audio",  
+        dev1_tests = TestSuite(
+            name="DEV1 Test Suite",
+            description="Basic test suite for DEV1 functionality",
+            device_type="DEV1",  
             created_by=test_admin.id,
             test_cases=[
-                {"testCase": "Audio Quality", "description": "Test audio recording quality"},
-                {"testCase": "Volume Control", "description": "Verify volume adjustment"},
-                {"testCase": "Frequency Response", "description": "Test frequency range"}
+                {"Test_ID": "test_1", "Description": "Verify that application layer debugging interface works correctly", "Expected_Result": "Interface responds properly"},
+                {"Test_ID": "test_2", "Description": "Test device connectivity", "Expected_Result": "Device connects successfully"},
+                {"Test_ID": "test_3", "Description": "Verify error handling", "Expected_Result": "Errors handled gracefully"}
             ]
         )
         
-        db.session.add_all([fire_alarm_tests, cctv_tests, audio_tests])
+        db.session.add_all([fire_alarm_tests, cctv_tests, dev1_tests])
         
-        #commiting all changes
+        # Commit test suites first to get their IDs
+        db.session.commit()
+        
+        
+        #commiting final changes
         db.session.commit()
         print("Database initialized successfully")
         print("Sample data created")
@@ -191,5 +186,5 @@ def init_database():
 #uncomment the lines below only if you need to completely reset the database
 
 
-# if __name__ == "__main__":
-#     init_database()
+if __name__ == "__main__":
+    init_database()

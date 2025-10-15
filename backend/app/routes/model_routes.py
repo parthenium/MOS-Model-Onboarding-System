@@ -11,44 +11,37 @@ def get_all_models():
     except Exception as e:
         return jsonify({'error': str(e)}),500
 
-@model_bp.route('/',methods=[ 'POST'])
+@model_bp.route('/', methods=['POST'])
 def create_model():
     try:
-        data=request.get_json()
-        name=data.get('name')
-        oem_id=data.get('oemId')
-        device_id=data.get('deviceId')
-        version=data.get('version','')
-        description= data.get('description', '')
+        data = request.get_json()
         
-        if not name or not oem_id or not device_id:
-            return jsonify({'error':'Name, OEM ID and Device ID are required'}),400
+        name = data.get('name')
+        version = data.get('version', '')
+        description = data.get('description', '')
         
-        #checking if oem & device already exist
-        oem = OEM.query.get(oem_id)
-        device = Device.query.get(device_id)
-        if not oem:
-            return jsonify({'error':'OEM not found'}),404
-        if not device:
-            return jsonify({'error': 'Device was not found'}),404
+        if not name:
+            return jsonify({'error': 'Model name is required'}), 400
         
-        #creatung new model
+        #checking if model with same name already exists
+        existing_model = Model.query.filter_by(name=name).first()
+        if existing_model:
+            return jsonify({'error': 'Model with this name already exists'}), 400
+        
         new_model = Model(
             name=name,
-            oem_id=oem_id,
-            device_id=device_id,
             version=version,
-            description=  description
+            description=description
         )
         
         db.session.add(new_model)
         db.session.commit()
         
-        return jsonify(new_model.to_dict()),201
+        return jsonify(new_model.to_dict()), 201
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error':str(e)}), 500
+        return jsonify({'error': str(e)}), 500
 
 @model_bp.route('/<int:model_id>',methods=['GET'])
 def get_model(model_id):
@@ -87,7 +80,7 @@ def delete_model(model_id):
     try:
         model = Model.query.get_or_404(model_id)
         
-        # Check if there are any test runs using this Model
+        #check if there are any test runs using this model
         from app.models import TestRun
         test_runs_count = TestRun.query.filter_by(model_id=model_id).count()
         

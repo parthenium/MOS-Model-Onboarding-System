@@ -57,7 +57,7 @@ def register():
             return jsonify({'error':'Email and password are required'}),400
         
         #if user trying to register already exists
-        existing_user = User.query.filter_by(email=email).first()
+        existing_user=User.query.filter_by(email=email).first()
         
         if existing_user:
             #if user has been created by admin but  hasnt set their password yet, allow them to set it

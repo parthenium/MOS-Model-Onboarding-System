@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from app.models import TestRun, User, OEM, Model, TestSuite, db
+from app.models import TestRun, User, OEM, Model, Device, TestSuite, db
 from app.utils.google_drive_service import drive_service
 import json
 import os
@@ -69,7 +69,7 @@ def create_testrun():
         if not testsuite:
             return jsonify({'error': 'Test suite not found'}), 404
         
-        # Validate optional foreign keys if provided
+        #validating optional foreign keys if provided
         if oem_id and not OEM.query.get(oem_id):
             return jsonify({'error':'OEM not found'}), 404
         if model_id and not Model.query.get(model_id):
@@ -211,7 +211,7 @@ def upload_test_files():
 
 
 
-@testrun_bp.route('/<int:testrun_id>/files',methods =['GET'])
+@testrun_bp.route('/<int:testrun_id>/files',methods=['GET'])
 def get_testrun_files(testrun_id):
     try:
         testrun=TestRun.query.get_or_404(testrun_id)

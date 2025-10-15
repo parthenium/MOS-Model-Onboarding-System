@@ -28,7 +28,7 @@ def create_app():
      migrate=Migrate(app, db)
      CORS(app, origins=["http://localhost:3000"])
     
-     #importing models to ensure they're registered
+     #importing models to ensure they are registered
      from .models import User, OEM,Device, Model, TestSuite, TestRun
 
      with app.app_context():

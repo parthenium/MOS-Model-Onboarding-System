@@ -77,7 +77,18 @@ export default function TestSuite({ currentUser }) {
       return;
     }
 
+    const existingTemplate = savedTemplates.find(
+      template => template.device_type?.toLowerCase() === deviceType.toLowerCase()
+    );
+    
+    if (existingTemplate) {
+      alert(`A test suite template already exists for "${deviceType}". Please delete the existing template first or choose a different device type.`);
+      return;
+    }
+
     const templateData = {
+      name: `${deviceType} Test Suite`,    
+      description: `Test suite template for ${deviceType} devices`,
       device_type: deviceType,
       test_cases: testsuite,
       createdBy: currentUser?.id
@@ -102,6 +113,10 @@ export default function TestSuite({ currentUser }) {
   }
 
   async function handleDeleteTemplate(templateId, deviceType) {
+    if (!window.confirm(`Are you sure you want to delete the template for "${deviceType}"?`)) {
+      return;
+    }
+
     try {
       setLoading(true);
       await testSuitesAPI.delete(templateId);
@@ -111,7 +126,18 @@ export default function TestSuite({ currentUser }) {
       await loadTemplates();
     } catch (error) {
       console.error('Error deleting template:', error);
-      alert('Failed to delete template. Please try again.');
+      
+      const errorMessage = error.response?.data?.error || error.message || 'Unknown error';
+    
+      if (errorMessage.toLowerCase().includes('test run') || 
+          errorMessage.toLowerCase().includes('constraint') ||
+          errorMessage.toLowerCase().includes('foreign key') ||
+          errorMessage.toLowerCase().includes('referenced')) {
+        alert(`Cannot delete the "${deviceType}" test suite template because it is currently being used by one or more test runs. Please delete or reassign the associated test runs first.`);
+      } else {
+        alert(`Failed to delete template: ${errorMessage}`);
+      }
+
     } finally {
       setLoading(false);
     }

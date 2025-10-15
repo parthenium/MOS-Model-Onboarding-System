@@ -15,19 +15,18 @@ def get_all_testsuites():
 def create_testsuite():
     try:
         data=request.get_json()
-        device_type=data.get('device_type')
-        test_cases= data.get('test_cases')
-        created_by=data.get('createdBy')
         
-        name=data.get('name') or f"{device_type} Test Suite"
-        description=data.get('description', f'Test suite template for {device_type}')
+        name=data.get('name')
+        description=data.get('description', '')
+        device_type=data.get('device_type') or data.get('deviceType')
+        test_cases= data.get('test_cases') or data.get('testCases')
+        created_by=data.get('created_by') or data.get('createdBy')
         
-        if not device_type or not test_cases or not created_by:
-            return jsonify({'error':'Device type, test cases, and creator ID are required'}),400
+        if not name or not device_type:
+            return jsonify({'error': 'Name and device type are required'}), 400
         
-
-        user= User.query.get(created_by)
-        if not user:
+        #validating user exists if created_by is provided
+        if created_by and not User.query.get(created_by):
             return jsonify({'error': 'User not found'}), 404
         
         #creating new test suite
@@ -35,7 +34,7 @@ def create_testsuite():
             name=name,
             description=description,
             device_type=device_type,
-            test_cases=test_cases,
+            test_cases=test_cases or [],
             created_by=created_by
         )
         

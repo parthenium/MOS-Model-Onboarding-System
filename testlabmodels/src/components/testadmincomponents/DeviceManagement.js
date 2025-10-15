@@ -5,6 +5,7 @@ import { devicesAPI } from "../../utils/api";
 export default function DeviceManagement() {
   const [devices, setDevices]=useState([]);
   const [newDeviceType, setNewDeviceType]=useState("");
+  const [newDeviceDescription, setNewDeviceDescription]=useState("");
   const [error, setError]=useState("");
   const [loading, setLoading]=useState(true);
   const [adding, setAdding]=useState(false);
@@ -45,19 +46,19 @@ export default function DeviceManagement() {
     try {
       setAdding(true);
       setError("");
-      const newDevice={
-        name: trimmedDeviceType,
-        deviceType: trimmedDeviceType,
-        oemId: 4, 
-        description: ""
+      const newDevice = {
+        name: trimmedDeviceType,        // Use device type for name
+        deviceType: trimmedDeviceType,  // Use device type for deviceType
+        description: newDeviceDescription.trim() || ""
       };
       
-      const createdDevice=await devicesAPI.create(newDevice);
+      const createdDevice = await devicesAPI.create(newDevice);
       setDevices([...devices, createdDevice]);
       setNewDeviceType("");
+      setNewDeviceDescription("");
     } catch (error) {
-      console.error('Error adding device type:', error);
-      setError(error.message || "Failed to add device type. Please try again.");
+      console.error('Error adding device:', error);
+      setError(error.message || "Failed to add device. Please try again.");
     } finally {
       setAdding(false);
     }
@@ -98,6 +99,14 @@ export default function DeviceManagement() {
             autoFocus
             style={{ width: "300px" }}
           />
+          <input
+            type="text"
+            placeholder="Enter description (optional)"
+            value={newDeviceDescription}
+            onChange={(e) => setNewDeviceDescription(e.target.value)}
+            disabled={adding}
+            style={{ width: "300px", marginLeft: "10px" }}
+          />
           <button type="submit" disabled={adding} style={{ marginLeft: "10px" }}>
             {adding ? "Adding..." : "Add Device Type"}
           </button>
@@ -112,6 +121,7 @@ export default function DeviceManagement() {
               <li key={device.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                 <div>
                   <strong>{device.deviceType}</strong>
+                  {device.description && <span style={{ color: '#666', marginLeft: '10px' }}>- {device.description}</span>}
                 </div>
                 <button
                   onClick={() => handleRemoveDevice(device.id, device.deviceType)}

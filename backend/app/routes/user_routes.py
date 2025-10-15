@@ -84,29 +84,28 @@ def delete_user(user_id):
     try:
         user = User.query.get_or_404(user_id)
         
-        # Check if user has created any test suites
-        from app.models import TestSuite
-        test_suites_count = TestSuite.query.filter_by(created_by=user_id).count()
+        #checking if user has created any test suites, if yes then cannot be deleted
+        from app.models import TestSuite, TestRun
+        test_suites_count=TestSuite.query.filter_by(created_by=user_id).count()
         
         if test_suites_count > 0:
             return jsonify({
-                'error': f'Cannot delete user "{user.email}" because they have created {test_suites_count} test suite(s) in the system. Please reassign or delete the associated test suites first.'
+                'error': f'Cannot delete user "{user.email}" because they have created {test_suites_count} test suites in the system. Please reassign or delete the associated test suites first.'
             }), 400
         
-        # Check if user has submitted any test runs
-        from app.models import TestRun
-        test_runs_count = TestRun.query.filter_by(submitted_by=user_id).count()
+        #checking if user has submitted any test runs, if yes cannot be deleted again because then the test run loses the created_by info
+        test_runs_count=TestRun.query.filter_by(submitted_by=user_id).count()
         
         if test_runs_count > 0:
             return jsonify({
-                'error': f'Cannot delete user "{user.email}" because they have submitted {test_runs_count} test run(s) in the system. Please reassign or delete the associated test runs first.'
-            }), 400
+                'error': f'Cannot delete user "{user.email}" because they have submitted {test_runs_count} test runs in the system. Please reassign or delete the associated test runs first.'
+            }),400
         
         db.session.delete(user)
         db.session.commit()
         
-        return jsonify({'success': True, 'message': 'User deleted successfully'}), 200
+        return jsonify({'success':True,'message':'User deleted successfully'}),200
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error':str(e)}),500

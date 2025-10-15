@@ -18,6 +18,7 @@ export default function TestResultsReview({ currentUser }) {
       const allRuns = await testRunsAPI.getAll();
       const approvedRuns = allRuns.filter(run => run.status === 'approved');
       console.log('Approved test runs data:', approvedRuns);
+      console.log('First run structure:', approvedRuns[0]); // Debug log
       setApprovedRuns(approvedRuns || []);
     } catch (err) {
       console.error('Error loading approved test runs:', err);
@@ -31,8 +32,12 @@ export default function TestResultsReview({ currentUser }) {
   //release test run results to OEM
   async function handleReleaseToOEM(runIndex) {
     const testRun = approvedRuns[runIndex];
+    console.log('Test run object:', testRun); // Debug log
     
-    if (window.confirm(`Are you sure you want to release the test results for "${testRun.model}" to the OEM "${testRun.oem}"?`)) {
+    const oemName = testRun.oemName || testRun.oem || testRun.oemId || 'Unknown OEM';
+    const modelName = testRun.modelName || testRun.model || testRun.modelId || 'Unknown Model';
+    
+    if (window.confirm(`Are you sure you want to release the test results for "${modelName}" to the OEM "${oemName}"?`)) {
       try {
         setLoading(true);
         
@@ -42,7 +47,7 @@ export default function TestResultsReview({ currentUser }) {
           status: 'released'
         });
 
-        alert(`Test results for model "${testRun.model}" have been released to OEM "${testRun.oem}".`);
+        alert(`Test results for model "${modelName}" have been released to OEM "${oemName}".`);
 
         // Remove from local state
         setApprovedRuns(prev => prev.filter((_, idx) => idx !== runIndex));
@@ -133,8 +138,11 @@ export default function TestResultsReview({ currentUser }) {
         return (
           <div key={runIndex} style={{ border: "1px solid black", marginBottom: 20, padding: 10 }}>
             <h3>
-              Device: {run.device_type || run.deviceType} | OEM: {run.oem} | Model: {run.model}
+              Device: {run.deviceType || run.device_type} | 
+              OEM: {run.oemName || run.oem || (run.oemId ? `ID: ${run.oemId}` : 'Unknown OEM')} | 
+              Model: {run.modelName || run.model || (run.modelId ? `ID: ${run.modelId}` : 'Unknown Model')}
             </h3>
+            
             
             <div style={{ marginBottom: 10 }}>
               <strong>Submitted on: </strong>
@@ -209,7 +217,7 @@ export default function TestResultsReview({ currentUser }) {
                   fontSize:'16px'
                 }}
               >
-                Release Results to OEM "{run.oem}"
+                Release Results to OEM "{run.oemName || run.oem || (run.oemId ? `ID: ${run.oemId}` : 'Unknown OEM')}"
               </button>
             </div>
           </div>
